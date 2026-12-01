@@ -174,3 +174,8 @@ def test_gecersiz_ayarlar_reddedilir(alan, deger):
 def test_gecersiz_isaret_zamani_reddedilir():
     with pytest.raises(ValueError, match="t_s"):
         goz_isaretleri(olcum(t_s=float("nan"), kapali_sure_s=2), AYAR)
+
+
+def test_neden_kapanma_suresini_esige_yuvarlamaz():
+    (isaret,) = goz_isaretleri(olcum(kapali_sure_s=1.51), AYAR)
+    assert isaret.neden == "goz_kapali_1.51s"

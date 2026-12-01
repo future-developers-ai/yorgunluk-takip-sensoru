@@ -78,7 +78,7 @@ def goz_isaretleri(olcum: Features | None, ayar: GozIsaretAyari) -> list[Isaret]
                 ad="uzun_kapanma",
                 guc="guclu",
                 t_s=olcum.t_s,
-                neden=f"goz_kapali_{sure:.1f}s",
+                neden=f"goz_kapali_{float(sure)}s",
             )
         )
     perclos = olcum.perclos
