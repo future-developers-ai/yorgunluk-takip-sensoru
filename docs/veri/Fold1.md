@@ -1,6 +1,6 @@
 # Fold1 veri hazırlığı
 
-Kontrol tarihi: 27 Kasım 2026.
+İlk hazırlık kontrolü: 27 Kasım 2026. Son belge güncellemesi: 1 Aralık 2026.
 
 - Yerel veri dizini: `data/uta/Fold1/`.
 - Kaynak arşivler: `Fold1_part1.zip` ve `Fold1_part2.zip`.
@@ -31,8 +31,8 @@ sağlandı. Çıkarma sonrasında yaklaşık 40,7 GB boş alan kaldı.
 
 Çıkarılan 36 videonun tamamı mevcut ve boş değildir. Dosya boyutları ZIP
 kayıtlarıyla tek tek eşleşmektedir. Bu kontrol video çözme/oynatma veya
-arşiv CRC doğrulaması değildir; görüntü yönü ve çıkarım kontrolü sonraki
-Fold1 işleme görevinde yapılacaktır.
+arşiv CRC doğrulaması değildir. Görüntü yönü ve çıkarım kontrolleri daha sonra
+G2 kapsamında tamamlandı; sonuçlar aşağıdadır.
 
 `main` dalında bulunan `.gitignore` içindeki `data/` kuralı bütün 36 videoyu
 kapsamaktadır. `git check-ignore --stdin` ile doğrulandı. Video dosyaları
@@ -56,10 +56,13 @@ Git tarafından izlenmez; yalnızca bu veri notu repoya gönderilir.
 - Toplu teslim raporu: data/reports/Fold1/teslim_kontrol.json.
 - Kaynak metadata ve dosya bazındaki sonuçlar: data/reports/Fold1/.
 - Ham videoların ve gerçek parquet dosyalarının tamamı Git tarafından dışlanıyor.
-- Python ortamı: .venv/; iki G2 görevinin birlikte kontrolünde 97 test geçti, 1 test atlandı.
-  Repo, GitHub CI ile aynı ruff denetiminden geçti.
-- Ortak veri klasörüne yükleme henüz yapılmadı; bağlantı alındı, erişim kurulması bekleniyor.
-  Paylaşılacak dosyalar yalnızca Fold1 parquet dosyaları ve labels/Fold1.csv'dir.
+- Python ortamı: .venv/. G4 dahil `4be1cca` kontrolünde bütün repoda
+  198 test geçti, ffmpeg gerektiren mevcut 1 test atlandı; repo ruff denetimi geçti.
+- Ortak klasöre yükleme kullanıcı tarafından başlatıldı. Yüklemenin tamamlandığı
+  ve uzak klasördeki dosyaların eksiksiz olduğu henüz doğrulanmadı.
+  Beklenen teslim: 36 parquet ve bir labels/Fold1.csv; toplam 37 dosya. Videolar paylaşılmaz.
+- Yerel teslim raporundaki `uploaded_to_shared_folder=false` alanı uzak klasörün
+  güncel durumunu sorgulamaz; tek başına yüklemenin yapılmadığının kanıtı değildir.
 
 Yeniden kontrol (proje kökünden):
 
@@ -73,5 +76,8 @@ Yeniden kontrol (proje kökünden):
 .\.venv\Scripts\python.exe scripts/prepare_fold1.py --workers 6
 ```
 
-Yerel veri ve raporlar Git'e eklenmez. GitHub PR'ı ve ekip incelemesi bu yerel
-hazırlığın kapsamında henüz tamamlanmadı.
+Yerel veri ve raporlar Git'e eklenmez. Kod ve etiket dosyası `goz` dalında,
+[PR #20](https://github.com/future-developers-ai/yorgunluk-takip-sensoru/pull/20)
+üzerinden gönderilmiştir. PR taslaktır; ekip incelemesi ve ana dala birleştirme beklemektedir.
+[4be1cca için GitHub CI](https://github.com/future-developers-ai/yorgunluk-takip-sensoru/actions/runs/46733137154)
+başarılıdır. GitHub'a kod yüklemek, ortak Drive klasörüne veri tesliminin yerine geçmez.

@@ -67,11 +67,11 @@ kalibrasyonu, referans taşıma, pencere kayması, eksik yüz/skor ve zaman
 kontrolleri vardır. Bu testler gerçek Fold1 çıkarımı veya G5 eşik ayarı yerine
 geçmez. G3 `rules/goz_isaretleri.py` ve `tests/test_goz.py` ayrı görevlerdir.
 
-1 Aralık 2026 son yerel kontrolü (D:\yorgunluk-takip-sensoru, Python 3.11, Windows):
+1 Aralık 2026, G4 dahil `4be1cca` üzerindeki son yerel kontrol (D:\yorgunluk-takip-sensoru, Python 3.11, Windows):
 
 - Göz ölçümü: 27 test geçti.
-- Bu görev dalında 93 test geçti, 1 test atlandı. İki G2 görevinin birlikte kontrolünde 97 test geçti, 1 test atlandı
-  (ffmpeg bulunmadığı için dönüştürme/yön testi).
+- G2 göz ölçümü + G3 göz işaretleri: 65 test geçti. G4 karar testleri: 63 test geçti.
+- Bütün repo: 198 test geçti, ffmpeg bulunmadığı için mevcut dönüştürme/yön testi atlandı.
 - GitHub CI ile aynı E4/E7/E9/F seçimi ve mevcut F401 istisnalarıyla ruff geçti.
 - Fold1 kişi 10'un sınıf 0 videosunda gerçek parquet entegrasyonu denendi:
   16.309 kare okundu, ilk 60 saniye kalibrasyona ayrıldı ve 14.507 karede göz
@@ -84,6 +84,13 @@ Komutlar proje kökünden çalıştırılır:
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-GitHub CI bu değişiklik üzerinde henüz çalıştırılmadı. Ekip incelemesi ve PR
-birleştirme yerel kontrolün kapsamında değildir. Fold1 çıkarımının toplu teslim
-raporu data/reports/Fold1/ altında tutulur; gerçek veri ve önizlemeler Git'e girmez.
+[4be1cca için GitHub CI](https://github.com/future-developers-ai/yorgunluk-takip-sensoru/actions/runs/46733137154)
+başarıyla tamamlandı. Kod `goz` dalında ve
+[PR #20](https://github.com/future-developers-ai/yorgunluk-takip-sensoru/pull/20)
+içindedir; PR taslaktır, ekip incelemesi ve ana dala birleştirme beklemektedir.
+G3 işaretleri ve G4 karar/histerezis uygulanmıştır; başlangıç eşiklerinin G5'te
+gerçek veriden seçilmesi henüz yapılmamıştır.
+
+Fold1 çıkarımının toplu teslim raporu data/reports/Fold1/ altında tutulur;
+gerçek veri ve önizlemeler Git'e girmez. Ortak klasör tesliminin durumu
+[Fold1 veri notunda](veri/Fold1.md) izlenir.

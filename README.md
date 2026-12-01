@@ -1,11 +1,25 @@
 # Operatör Yorgunluk ve Dikkat Analizi — Teknik Prototip
 
-Sistem, webcam görüntüsünden operatörün durumunu dört sınıftan birine ayırır: `uyanik`, `dikkat_dusuk`, `yorgun`, `belirsiz`.
+Sistem, webcam görüntüsünden operatörün durumunu dört sınıftan birine ayırır: `uyanik`, `hafif_uykulu`, `yorgun`, `belirsiz`.
 
 MediaPipe Face Landmarker yüzü bulur ve her kare için 478 yüz noktası, 52 blendshape skoru ve başın 4×4 dönüş matrisini verir. Ekip bu çıktılardan özellik hesaplar ve **kural tabanlı** karar verir. Sistem model eğitmez.
 
 > Görev takibi ClickUp'ta yürütülür. Görevlerin güncel ve tek doğru metni ClickUp'tadır.
-> Kod henüz yazılmamıştır. Aşağıdaki yapı ve komutlar hedeflenen durumu anlatır.
+> `goz` dalında ortak sözleşme, göz ölçümü, göz işaretleri ve karar/histerezis modülü testlidir.
+> Canlı sistem, uyarı/JSON ve toplu çalıştırıcı entegrasyonu henüz tamamlanmamıştır.
+
+## Mevcut durum (1 Aralık 2026)
+
+- [G1 sözleşme ve veri hazırlığı](docs/goz/G1.md), [G2 göz ölçümü](docs/goz-olcumu.md),
+  [G3 göz işaretleri](docs/goz/G3.md) ve [G4 karar/histerezis](docs/goz/G4.md) belgelenmiştir.
+- Fold1 yerel çıkarımı tamamdır: 36 parquet ve 616.732 satır; ayrıntılar
+  [Fold1 veri notundadır](docs/veri/Fold1.md). Ortak klasöre teslimin tamamlandığı doğrulanmamıştır.
+- `4be1cca` üzerinde yerelde 198 test geçti, ffmpeg gerektiren mevcut 1 test atlandı.
+  [GitHub CI başarılıdır](https://github.com/future-developers-ai/yorgunluk-takip-sensoru/actions/runs/46733137154).
+- Göz çalışmalarını içeren [PR #20](https://github.com/future-developers-ai/yorgunluk-takip-sensoru/pull/20)
+  taslaktır; inceleme ve ana dala birleştirme beklemektedir.
+- G5 gerçek veri eşik seçimi yapılmamıştır. Aşağıdaki takvim ve hedeflenen yapı,
+  tamamlanmış işlerin listesi olarak okunmamalıdır.
 
 ## Karar mantığı
 
@@ -15,8 +29,8 @@ MediaPipe Face Landmarker yüzü bulur ve her kare için 478 yüz noktası, 52 b
 |---|---|---|
 | `uzun_kapanma` | Güçlü | Göz eşik süreden uzun kesintisiz kapalı kalır |
 | `perclos_yuksek` | Zayıf | Son pencerede PERCLOS eşik değeri aşar |
-| `sik_esneme` | Zayıf | Son 60 saniyedeki esneme sayısı eşik değeri aşar |
-| `bas_dusmesi` | Güçlü | Baş kısa sürede eşik açı kadar aşağı iner ve kısa sürede geri kalkar |
+| `sik_esneme` | Zayıf | Yapılandırılan zaman penceresindeki esneme sayısı eşiğe ulaşır |
+| `bas_dusmesi` | Güçlü | Baş hızla öne eğilir ve aynı anda gözler kapanır |
 
 `yorgun` kararı yalnızca birleştirme modülünde verilir: son pencerede en az bir güçlü işaret ya da en az iki farklı zayıf işaret gerekir.
 
@@ -25,14 +39,16 @@ Karar sırası:
 1. Yorgunluk kuralı sağlanıyorsa durum `yorgun` olur.
 2. Yüz kaybolmuşsa ve kaybolmadan hemen önce bir yorgunluk işareti ya da baş düşmesi görülmüşse durum `yorgun` olarak kalır.
 3. Yüz görünmüyorsa, görüntü karanlıksa ya da baş aşırı dönükse durum `belirsiz` olur.
-4. `dikkat_dusuk` koşulu sağlanıyorsa durum `dikkat_dusuk` olur.
+4. En az bir zayıf işaret varsa durum `hafif_uykulu` olur.
 5. Hiçbiri sağlanmıyorsa durum `uyanik` olur.
 
-Bütün eşik, süre ve pencere değerleri `config.toml` dosyasında durur.
+Uygulanan göz, görünürlük ve karar eşikleri `config.toml` dosyasından okunur.
+Durum geçişleri yapılandırılan giriş/çıkış bekleme sürelerinden sonra onaylanır.
+Diğer ekip modülleri birleştirilirken ilgili ayar bölümleri de bütünleştirilir.
 
 ## Veri
 
-Veri seti [UTA-RLDD](https://sites.google.com/view/utarldd/home)'dir. Etiketler video başınadır: 0 (uyanık), 5 (düşük dikkatli), 10 (uykulu).
+Veri seti [UTA-RLDD](https://sites.google.com/view/utarldd/home)'dir. Etiketler video başınadır: 0 (uyanık), 5 (hafif uykulu), 10 (uykulu).
 
 | Fold | Kullanım |
 |---|---|
@@ -53,7 +69,9 @@ Veri seti [UTA-RLDD](https://sites.google.com/view/utarldd/home)'dir. Etiketler 
 | Canlı webcam işlem hızı | En az 15 kare/sn |
 | Uyarı gecikmesi (webcam demosu) | En fazla 2 saniye |
 
-Düşük dikkatli (5) videolar ayrı raporlanır. `dikkat_dusuk` ve `belirsiz` için veri etiketi yoktur; bu durumlar sentetik testlerle ve webcam demosuyla doğrulanır.
+Hafif uykulu (5) videolar ayrı raporlanır. Veri etiketleri video başınadır;
+kare bazındaki `hafif_uykulu` ve `belirsiz` geçişleri için ayrıca sentetik testler
+ve webcam demosu kullanılır. `belirsiz` durumunun ayrı veri etiketi yoktur.
 
 ## Roller
 
@@ -96,15 +114,20 @@ docs/               veri notu, panel arayüzü, teknik not
 data/               yerel veri (repoya girmez)
 ```
 
-## Kurulum (hedef)
+## Kurulum ve test
 
-Python 3.12 ve webcam gerekir. `pyproject.toml` eklendikten sonra:
+GitHub CI Python 3.12 kullanır. Birim testleri kamera gerektirmez; canlı kullanım için webcam gerekir.
 
 ```bash
-git clone https://github.com/raclab-ai-group/yorgunluk-takip-sensoru.git
+git clone https://github.com/future-developers-ai/yorgunluk-takip-sensoru.git
 cd yorgunluk-takip-sensoru
+git switch goz
 python -m venv .venv
-pip install -e ".[dev]"
+# Ortamı etkinleştir: Windows PowerShell'de .\.venv\Scripts\Activate.ps1
+# Linux/macOS'ta: source .venv/bin/activate
+python -m pip install -e ".[dev]"
+python scripts/get_model.py
+python -m pytest -q
 ```
 
 Branch ve review kuralları: [BRANCH-KURALLARI.txt](BRANCH-KURALLARI.txt)
