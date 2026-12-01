@@ -1,5 +1,13 @@
 # Herkes yalnızca kendi bölümünü değiştirir.
 
+[eye]
+# Başlangıç değerleri; eşik seçimi G5'te yalnızca Fold1-2 ile yapılır.
+kalibrasyon_canli_s = 30.0
+kalibrasyon_veri_s = 60.0
+perclos_pencere_s = 60.0
+# Kapalı eşiği = açık göz medyanı + oran * (1 - açık göz medyanı).
+kapali_esik_orani = 0.5
+
 [visibility]
 # Başlangıç değerleri; 5. gün Fold1-2 üzerinde ayarlanır.
 yuz_kayip_s = 1.0       # saniye
