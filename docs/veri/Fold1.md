@@ -58,7 +58,7 @@ Git tarafından izlenmez; yalnızca bu veri notu repoya gönderilir.
 - Ham videoların ve gerçek parquet dosyalarının tamamı Git tarafından dışlanıyor.
 - Python ortamı: .venv/; iki G2 görevinin birlikte kontrolünde 97 test geçti, 1 test atlandı.
   Repo, GitHub CI ile aynı ruff denetiminden geçti.
-- Ortak veri klasörüne yükleme henüz yapılmadı; klasör bağlantısı bekleniyor.
+- Ortak veri klasörüne yükleme henüz yapılmadı; bağlantı alındı, erişim kurulması bekleniyor.
   Paylaşılacak dosyalar yalnızca Fold1 parquet dosyaları ve labels/Fold1.csv'dir.
 
 Yeniden kontrol (proje kökünden):
