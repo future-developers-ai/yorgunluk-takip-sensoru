@@ -70,7 +70,7 @@ geçmez. G3 `rules/goz_isaretleri.py` ve `tests/test_goz.py` ayrı görevlerdir.
 1 Aralık 2026 son yerel kontrolü (D:\yorgunluk-takip-sensoru, Python 3.11, Windows):
 
 - Göz ölçümü: 27 test geçti.
-- Projenin D: altındaki bağımsız sanal ortamında 97 test geçti, 1 test atlandı
+- Bu görev dalında 93 test geçti, 1 test atlandı. İki G2 görevinin birlikte kontrolünde 97 test geçti, 1 test atlandı
   (ffmpeg bulunmadığı için dönüştürme/yön testi).
 - GitHub CI ile aynı E4/E7/E9/F seçimi ve mevcut F401 istisnalarıyla ruff geçti.
 - Fold1 kişi 10'un sınıf 0 videosunda gerçek parquet entegrasyonu denendi:
