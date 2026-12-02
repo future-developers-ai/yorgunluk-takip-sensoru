@@ -24,7 +24,7 @@ import pandas as pd
 KOK = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(KOK))
 
-from src.sozlesme import BLENDSHAPE_ADLARI, MATRIS_SUTUNLARI, SUTUNLAR, dogrula
+from src.sozlesme import BLENDSHAPE_ADLARI, MATRIS_SUTUNLARI, SUTUNLAR, dogrula  # noqa: E402
 
 UZANTILAR = {".mov", ".mp4", ".m4v", ".avi"}
 ETIKETLER = {"0", "5", "10"}
