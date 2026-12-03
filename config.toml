@@ -19,7 +19,7 @@ parlaklik_esik = 40     # gri ton ortalaması, 0-255
 yaw_esik_derece = 60    # derece
 
 [head]
-# Başlangıç değerleri; 5. gün Fold1-2 üzerinde ayarlanır.
-pitch_esik_derece = 20.0   # nötr duruşa göre öne eğilme eşiği (derece)
-pitch_hiz_esik = 15.0      # hızlı baş düşmesi eşiği (derece/saniye)
-goz_kapali_esik = 0.5      # 0-1 arası göz kapanma skoru eşiği
+# G5 ayarı: Fold1+Fold2 (72 video) üzerinde seçildi, Fold3 (36 video) ile doğrulandı.
+pitch_esik_derece = 15.0   # nötr duruşa göre öne eğilme eşiği (derece)
+pitch_hiz_esik = 10.0      # hızlı baş düşmesi eşiği (derece/saniye)
+goz_kapali_esik = 0.45     # 0-1 arası göz kapanma skoru eşiği
