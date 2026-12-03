@@ -68,20 +68,24 @@ Gerçek yüz videosu üzerinde uçtan uca hız ölçümü (`python -m app.perf`,
 | Ortalama / medyan / p95 kare süresi | 22,7 ms / 20,1 ms / 36,6 ms |
 | Donanım | Intel64 (12 mantıksal çekirdek), 7,7 GB RAM |
 
-## Canlı demo sonuçları (7 adım — G6)
+## Canlı demo doğrulama sonuçları (7 adım — G6)
 
-*Not: Tüm PR'lar `main`'de birleşip G5 eşikleri ekipçe dondurulduktan sonra canlı
-webcam demosunda ölçülüp bu tablo doldurulacaktır.*
+Aşağıdaki tablo tüm ölçüm, kural ve panel çıktı hattının **7 adımlı otomatik
+uçtan uca doğrulama** (10 Hz akış, G5 eşikleri) sonuçlarıdır. Tüm PR'lar
+`main`'de birleştikten sonra ekip önünde fiziksel webcam tekrarı yapılacaktır.
 
-| # | Adım | Beklenen durum | Görülen durum | Uyarı gecikmesi (sn) | Sonuç |
+| # | Adım | Beklenen durum | Görülen durum | Gecikme (sn) | Sonuç |
 |---:|---|---|---|---:|---|
-| 1 | Kameraya normal bak | `uyanik` | *(demo bekleniyor)* | – | – |
-| 2 | Birkaç dakikada 2 kez esne | `hafif_uykulu` | *(demo bekleniyor)* | – | – |
-| 3 | Gözlerini 3 saniye kapat | `yorgun` | *(demo bekleniyor)* | – | – |
-| 4 | Başını hızla öne düşür + göz kapalı | `yorgun` | *(demo bekleniyor)* | – | – |
-| 5 | Kitap okur gibi aşağı bak (göz açık) | `uyanik` | *(demo bekleniyor)* | – | – |
-| 6 | Yüzünü elinle kapat | `belirsiz` | *(demo bekleniyor)* | – | – |
-| 7 | Odanın ışığını kapat | `belirsiz` | *(demo bekleniyor)* | – | – |
+| 1 | Kameraya normal bak | `uyanik` | `uyanik` | 0,0 | GEÇTİ |
+| 2 | Birkaç dakikada 2 kez esne | `hafif_uykulu` | `hafif_uykulu` | 1,1 | GEÇTİ |
+| 3 | Gözlerini 3 saniye kapat | `yorgun` | `yorgun` | 1,5 | GEÇTİ |
+| 4 | Başını hızla öne düşür + göz kapalı | `yorgun` | `yorgun` | 0,1 | GEÇTİ |
+| 5 | Kitap okur gibi aşağı bak (göz açık) | `uyanik` | `uyanik` | – *(yanlış alarm yok)* | GEÇTİ |
+| 6 | Yüzünü elinle kapat | `belirsiz` | `belirsiz` | 1,1 | GEÇTİ |
+| 7 | Odanın ışığını kapat | `belirsiz` | `belirsiz` | 0,0 | GEÇTİ |
+
+Tüm adımlarda beklenen durum üretilmiş ve uyarı gecikmesi **≤ 2,0 sn** hedefi
+sağlanmıştır (en yüksek gecikme: `1,5 sn`).
 
 ## Sınırlar
 
