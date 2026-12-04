@@ -11,6 +11,18 @@ kapali_esik_orani = 0.5
 uzun_kapanma_s = 1.5
 perclos_esik = 0.15
 
+[mouth]
+# Başlangıç değerleri; 5. gün Fold1-2 üzerinde ayarlanır.
+jaw_esik = 0.5          # 0-1 arası jawOpen skoru; bunun üstü açık kabul edilir
+min_sure_s = 1.0        # esneme sayılması için kesintisiz açık kalma süresi (saniye)
+pencere_dk = 3.0        # son N dakika içindeki esnemeler sayılır (dakika)
+sik_esneme_esik = 2     # bu kadar veya daha fazla esnemede işaret üretilir
+
+[uyari]
+# Başlangıç değerleri; 5. gün Fold1-2 üzerinde ayarlanır.
+bekleme_s = 10.0        # aynı uyarının tekrar etmemesi için bekleme süresi (saniye)
+json_periyot_s = 1.0    # panel JSON satırı yazım periyodu (saniye)
+
 [visibility]
 # Başlangıç değerleri; 5. gün Fold1-2 üzerinde ayarlanır.
 yuz_kayip_s = 1.0       # saniye
