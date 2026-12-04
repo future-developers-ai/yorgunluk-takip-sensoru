@@ -10,8 +10,7 @@ Kurallar:
   ve aynı kişinin 5 ve 10 videolarına aktarılır. Bu 60 saniye ölçüme katılmaz.
 - `--split kontrol` ve `--split test` yazılı onay ister. Bu iki bölmede video
   bazında döküm yazılmaz, yalnızca toplu tablo basılır.
-- Baş düşmesi işareti (Casım, G3) henüz yok; hat ona yer bırakmaz, eklenince
-  `isaretleri_uret` içine eklenmelidir.
+- Baş düşmesi işareti, kalibre baş açısı/hızı ve göz ölçümüyle aynı hatta üretilir.
 """
 
 from __future__ import annotations
@@ -35,6 +34,7 @@ from features.eye import GozAyari, GozOlcer, ayar_oku as goz_ayari_oku
 from features.head import VERI_SETI_KALIBRASYON_S, BasOlcer
 from features.mouth import AgizOlcer
 from features.visibility import GorunurlukOlcer
+from rules.bas_dusmesi import BasAyari, bas_ayari_oku, bas_dusmesi_isareti
 from rules.belirsiz import BelirsizAyari, belirsiz_oyu, ayar_oku as belirsiz_ayari_oku
 from rules.esneme_isareti import esneme_isareti
 from rules.goz_isaretleri import GozIsaretAyari, goz_isaretleri, ayar_oku as goz_isaret_ayari_oku
@@ -68,6 +68,7 @@ class Ayarlar:
     agiz: AgizAyari
     gorunurluk: VisibilityAyari
     uyari: UyariAyari
+    bas: BasAyari
 
 
 def ayarlari_oku() -> Ayarlar:
@@ -80,6 +81,7 @@ def ayarlari_oku() -> Ayarlar:
         agiz=agiz_ayari_oku(),
         gorunurluk=bolum_oku("visibility", VisibilityAyari),
         uyari=uyari_ayari_oku(),
+        bas=bas_ayari_oku(),
     )
 
 
@@ -100,12 +102,25 @@ def yeniden_ornekle(df: pd.DataFrame, fps: float) -> pd.DataFrame:
     return df.loc[~pd.Series(kutu, index=df.index).duplicated().to_numpy()]
 
 
-def isaretleri_uret(fg, fa, ayar: Ayarlar) -> list:
-    """O karenin göz ve ağız işaretleri. Baş düşmesi (G3) buraya eklenecek."""
+def isaretleri_uret(fg, fa, ayar: Ayarlar, bas_olcumu=None) -> list:
+    """O karenin göz, ağız ve kalibre baş düşmesi işaretleri."""
     isaretler = goz_isaretleri(fg, ayar.goz_isaret)
     esneme = esneme_isareti(fa, ayar.agiz, ayar.gorunurluk)
     if esneme is not None:
         isaretler.append(esneme)
+    if bas_olcumu is not None:
+        bas_isareti = bas_dusmesi_isareti(
+            bas_olcumu.t_s,
+            bas_olcumu.yuz_var,
+            bas_olcumu.pitch_deg,
+            bas_olcumu.pitch_hizi_deg_s,
+            fg.goz_kapali_skor if fg is not None else None,
+            fg.parlaklik if fg is not None else None,
+            ayar.bas,
+            ayar.gorunurluk,
+        )
+        if bas_isareti is not None:
+            isaretler.append(bas_isareti)
     return isaretler
 
 
@@ -146,7 +161,8 @@ def video_isle(
         zaman, var = float(t[i]), bool(yuz[i])
         g = gorunurluk.guncelle(zaman, var, parlaklik[i])
         fg = goz.guncelle(
-            zaman, var,
+            zaman,
+            var,
             float(sol[i]) if var else None,
             float(sag[i]) if var else None,
             float(parlaklik[i]),
@@ -154,7 +170,7 @@ def video_isle(
         fa = agiz.guncelle(zaman, var, float(jaw[i]) if var else None, float(parlaklik[i]))
         b = bas.guncelle(zaman, var, matrisler[i].reshape(4, 4) if var else None)
         k = karar.guncelle(
-            zaman, isaretleri_uret(fg, fa, ayar), belirsiz_oyu(g, b.yaw_deg, ayar.belirsiz)
+            zaman, isaretleri_uret(fg, fa, ayar, b), belirsiz_oyu(g, b.yaw_deg, ayar.belirsiz)
         )
         if zaman >= kesme:
             kayit = panel.isle(k)
@@ -261,7 +277,9 @@ def main(argv: list[str] | None = None, girdi=input) -> int:
     a = p.parse_args(argv)
 
     if a.split == "test" and _onceki_calistirmalar(a.cikti, "test") and not a.zorla:
-        print("Test bölmesi daha önce çalıştırılmış; yeniden çalıştırma reddedildi.", file=sys.stderr)
+        print(
+            "Test bölmesi daha önce çalıştırılmış; yeniden çalıştırma reddedildi.", file=sys.stderr
+        )
         return 2
     if not onay_al(a.split, girdi):
         print("Onay verilmedi, çalıştırılmadı.", file=sys.stderr)
@@ -287,13 +305,17 @@ def main(argv: list[str] | None = None, girdi=input) -> int:
             for ad, s in zip(kayitlar, sonuclar)
         ]
         (klasor / "meta.json").write_text(
-            json.dumps({"fps": a.fps, "videolar": meta, "sorunlar": sorunlar}, ensure_ascii=False, indent=1),
+            json.dumps(
+                {"fps": a.fps, "videolar": meta, "sorunlar": sorunlar}, ensure_ascii=False, indent=1
+            ),
             encoding="utf-8",
         )
 
     metrikler = olcutler(sonuclar)
-    print(f"Bölme: {a.split} | {len({s.katilimci for s in sonuclar})} katılımcı, "
-          f"{len(sonuclar)} video, {len(sorunlar)} atlanan | {a.fps:g} kare/sn")
+    print(
+        f"Bölme: {a.split} | {len({s.katilimci for s in sonuclar})} katılımcı, "
+        f"{len(sonuclar)} video, {len(sorunlar)} atlanan | {a.fps:g} kare/sn"
+    )
     print(tablo(metrikler))
     if a.split == "ayar":
         for s in sorunlar:
@@ -303,8 +325,17 @@ def main(argv: list[str] | None = None, girdi=input) -> int:
 
     a.cikti.mkdir(parents=True, exist_ok=True)
     with open(_gunluk_yolu(a.cikti), "a", encoding="utf-8") as gunluk:
-        gunluk.write(json.dumps({
-            "split": a.split, "zaman": time.strftime("%Y-%m-%d %H:%M:%S"),
-            "fps": a.fps, "config": _config_ozeti(), "videolar": len(sonuclar),
-        }, ensure_ascii=False) + "\n")
+        gunluk.write(
+            json.dumps(
+                {
+                    "split": a.split,
+                    "zaman": time.strftime("%Y-%m-%d %H:%M:%S"),
+                    "fps": a.fps,
+                    "config": _config_ozeti(),
+                    "videolar": len(sonuclar),
+                },
+                ensure_ascii=False,
+            )
+            + "\n"
+        )
     return 0

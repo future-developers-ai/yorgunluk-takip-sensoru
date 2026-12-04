@@ -36,13 +36,6 @@ yuz_kayip_s = 1.0       # saniye
 parlaklik_esik = 40     # gri ton ortalaması, 0-255
 yaw_esik_derece = 60    # derece
 
-[karar]
-# G4 başlangıç ayarları; gerçek veride seçim G5 ortak çalışmasındadır.
-isaret_pencere_s = 5.0  # saniye; geçerli işaretlerin azami yaşı
-hemen_once_s = 3.0      # saniye; yüz kaybından önceki işaretin azami yaşı
-giris_s = 0.5           # X: yeni koşulun sürmesi gereken saniye
-cikis_s = 2.0           # Y: mevcut koşulun yok olması gereken saniye
-
 [head]
 # G5 ayarı: Fold1+Fold2 (72 video) üzerinde seçildi, Fold3 (36 video) ile doğrulandı.
 pitch_esik_derece = 15.0   # nötr duruşa göre öne eğilme eşiği (derece)
