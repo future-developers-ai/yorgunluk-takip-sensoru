@@ -2,9 +2,9 @@
 
 Görev: [G6 Işıl — Final test ölçümü ve göz notu](https://app.clickup.com/t/z8rzdgcbaq).
 
-**Durum: teknik açıklama hazır; G6 final testi henüz çalıştırılmadı.** Ayar
-PR'ları main'e birleşmeden eşikler dondurulmaz ve v0.1 etiketi oluşturulmaz.
-Bu belge Fold4 sonucu veya projenin hedeflere ulaştığı iddiası değildir.
+**Durum: G6 final ölçümü 4 Aralık 2026'da tamamlandı.** Eşikler main commit'i
+`51bdbde` üzerinde `v0.1` etiketiyle donduruldu. Fold4 tek kez çalıştırıldı;
+sonuçlar aşağıdadır. Final testten sonra hiçbir eşik değiştirilmedi.
 
 ## Kullanılan skorlar ve kalibrasyon
 
@@ -75,18 +75,57 @@ Göz, ağız, baş ve belirsiz ayar PR'ları main'e girdikten sonra:
 koşullar sağlandığında `python scripts/g6_final.py --calistir` ile yapılır.
 Ön koşul denetimi Fold4'ü açmaz. `--cikti` değişikliği tek çalıştırma kaydını aşmaz.
 
-## Final sonuç tablosu — henüz ölçülmedi
+## Final sonuç tablosu — Fold4
+
+Final koşusu 4 Aralık 2026'da, ayar dallarının main içinde olduğu doğrulandıktan
+sonra yapıldı. **12 katılımcı / 36 video tamamlandı; atlanan video yok.** İlk 60
+saniyelik kişisel kalibrasyon ölçümden çıkarıldı ve kişinin 5/10 videolarına
+aktarıldı. Aynı değerlendirme hattı kaynak zamanlarıyla 15 kare/sn çalıştı.
 
 | Ölçüt | Hedef | Ölçülen | Sonuç |
 |---|---|---|---|
-| Uyanık videolarda yorgun uyarısı / 10 dakika | ≤ 1 | bekleniyor | ölçülmedi |
-| Uykulu video yakalama | ≥ %80 | bekleniyor | ölçülmedi |
-| Kişi içi ayrım | ≥ %80 | bekleniyor | ölçülmedi |
-| Kişi içi sıralama | raporlanır | bekleniyor | ölçülmedi |
-| Belirsiz oranı | raporlanır | bekleniyor | ölçülmedi |
-| Canlı sistem hızı | ≥ 15 kare/sn | bekleniyor | canlı ölçüm gerekli |
-| Canlı uyarı gecikmesi | ≤ 2 saniye | bekleniyor | canlı ölçüm gerekli |
+| Yanlış alarm (10 dk başına) | ≤ 1 | 0.1788 | ulaşıldı |
+| Uykulu video yakalama | ≥ %80 | %66.67 | ulaşılamadı |
+| Kişi içi ayrım (10 > 0 yorgun süre) | ≥ %80 | %66.67 | ulaşılamadı |
+| Kişi içi sıralama (0 < 5 < 10) | raporlanır | %25.00 | raporlandı |
+| Belirsiz oranı | raporlanır | %0.00 | raporlandı |
 
-Fold4 dosyası bu hazırlık sırasında açılmamıştır. Final tamamlanınca tablo,
-ölçülen değer ve `ulaşıldı/ulaşılamadı` ile doldurulur. Webcam hızı ve gecikmesi
-parquet üzerinden türetilemez; gerçek donanım/demo kanıtı ayrıca belirtilir.
+Uykulu videoların **8/12'si** yakalandı; kişi içi ayrım **8/12**, sıralama
+**3/12** kişide sağlandı. Yanlış alarm hedefine ulaşıldı; %80 yakalama ve %80
+kişi içi ayrım hedeflerine ulaşılamadı. Başarısız hedefler gizlenmedi; final
+sonucunu iyileştirmek için yeniden eşik seçilmedi veya Fold4 tekrar çalıştırılmadı.
+
+### Dondurma ve tek koşu kanıtı
+
+- Etiket: [v0.1](https://github.com/future-developers-ai/yorgunluk-takip-sensoru/tree/v0.1).
+- Dondurulan main commit'i: `51bdbde656d5701a3f732ae769173d249291004a`.
+- Başlatma zamanı (Türkiye): 04.12.2026 16:19:43.
+- Komut: `python scripts/g6_final.py --calistir`; başarılı çıkış kodu 0.
+- Önceden final kaydı veya v0.1 etiketi olmadığı kontrol edildi. Etiket GitHub'a
+  gönderildikten sonra ilk Fold4 okumasından önce atomik başlatma kaydı yazıldı.
+- Başlatma kaydı `tamamlandi` durumunda; standart çalıştırıcı günlüğünde de tek
+  test koşusu var. Final testi farklı çıktı klasörüyle veya aynı etiketle yeniden
+  başlatmaya yönelik korumalar mevcuttur.
+- Drive'dan alınan 36 dosyanın bayt boyutları ve MD5 özetleri doğrulandı.
+  Parquet şemaları, kişi/sınıf kapsamı ve etiket süreleri ölçümde denetlendi.
+- Dondurulmuş ayarların özeti: `f6259ce79ea2da026a7021fd8c2581bfb6ff715d5fbcba06a87c230786fd27a7`.
+- `git diff v0.1 -- config.toml` boş; test sonrası hiçbir eşik değişmedi.
+
+Sayısal sonuç ve kanıt özeti [G6-sonuclar.json](../goz/G6-sonuclar.json) içindedir.
+Ayrıntılı dosya manifesti ve tek başlatma kaydı yerelde
+`data/reports/G6/final_test_kaydi.json`, indirme kontrolü
+`data/reports/G6/drive_indirme_dogrulama.json`, ortak koşu günlüğü
+`cikti/calistirmalar.log` içindedir. Gerçek parquetler veya ham videolar Git'e eklenmez.
+
+### Canlı hız ve gecikme hedeflerinin kapsamı
+
+| Hedef | Mevcut kanıt | Değerlendirme |
+|---|---|---|
+| Webcam ≥15 kare/sn | Casım'ın video tabanlı hız ölçümü: 24,7 kare/sn | Video deneyinde ulaşıldı; fiziksel webcam için ayrı ölçüm gerekli |
+| Canlı uyarı gecikmesi ≤2 s | Casım'ın otomatik 10 Hz senaryosu: en çok 1,5 s | Otomatik senaryoda ulaşıldı; fiziksel webcam için ayrı ölçüm gerekli |
+
+Bu iki sayı Fold4 final koşusundan ölçülmedi. Kaynak
+[baş teknik notu](https://github.com/future-developers-ai/yorgunluk-takip-sensoru/blob/40008bd1262b4006d03816c89d76816aa9ef381f/docs/teknik-not/bas.md)
+fiziksel webcam tekrarının ayrıca yapılacağını belirtir. Video ve sentetik
+senaryo sonuçları fiziksel webcam doğrulaması olarak sunulmaz; canlı demo
+Casım'ın G6 görevidir. Buradaki Fold4 başarı sonuçları gerçek final ölçümüdür.
