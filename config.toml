@@ -1,16 +1,34 @@
 # Herkes yalnızca kendi bölümünü değiştirir.
 
+[eye]
+# Kalibrasyon ve PERCLOS ölçümü; işaret eşikleri G5 Fold1–2 seçimiyle aşağıdadır.
+kalibrasyon_canli_s = 30.0
+kalibrasyon_veri_s = 60.0
+perclos_pencere_s = 60.0
+# Kapalı eşiği = açık göz medyanı + oran * (1 - açık göz medyanı).
+kapali_esik_orani = 0.5
+# G5: Fold1–2 ile seçildi; Fold3 yalnızca kontrol için kullanıldı.
+uzun_kapanma_s = 1.0
+perclos_esik = 0.15
+
 [mouth]
-# Başlangıç değerleri; 5. gün Fold1-2 üzerinde ayarlanır.
+# G5 ayarı: Fold1+Fold2 (72 video) üzerinde seçildi, Fold3 (36 video) ile doğrulandı.
 jaw_esik = 0.5          # 0-1 arası jawOpen skoru; bunun üstü açık kabul edilir
 min_sure_s = 1.0        # esneme sayılması için kesintisiz açık kalma süresi (saniye)
 pencere_dk = 3.0        # son N dakika içindeki esnemeler sayılır (dakika)
 sik_esneme_esik = 2     # bu kadar veya daha fazla esnemede işaret üretilir
 
 [uyari]
-# Başlangıç değerleri; 5. gün Fold1-2 üzerinde ayarlanır.
-bekleme_s = 10.0        # aynı uyarının tekrar etmemesi için bekleme süresi (saniye)
+# G5 ayarı: Fold1+Fold2 üzerinde seçildi, Fold3 ile doğrulandı.
+bekleme_s = 30.0        # aynı uyarının tekrar etmemesi için bekleme süresi (saniye)
 json_periyot_s = 1.0    # panel JSON satırı yazım periyodu (saniye)
+
+[karar]
+# G5 ayarı (yalnızca X=giris_s ve Y=cikis_s Sena tarafından ayarlandı).
+isaret_pencere_s = 5.0  # saniye; geçerli işaretlerin azami yaşı
+hemen_once_s = 3.0      # saniye; yüz kaybından önceki işaretin azami yaşı
+giris_s = 1.5           # X: yeni koşulun sürmesi gereken saniye (G5 ayarı)
+cikis_s = 3.0           # Y: mevcut koşulun yok olması gereken saniye (G5 ayarı)
 
 [visibility]
 # Başlangıç değerleri; 5. gün Fold1-2 üzerinde ayarlanır.
