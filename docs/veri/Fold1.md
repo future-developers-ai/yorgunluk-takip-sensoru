@@ -1,6 +1,6 @@
 # Fold1 veri hazırlığı
 
-İlk hazırlık kontrolü: 27 Kasım 2026. Son belge güncellemesi: 1 Aralık 2026.
+İlk hazırlık kontrolü: 27 Kasım 2026. Son belge güncellemesi: 4 Aralık 2026.
 
 - Yerel veri dizini: `data/uta/Fold1/`.
 - Kaynak arşivler: `Fold1_part1.zip` ve `Fold1_part2.zip`.
@@ -58,11 +58,17 @@ Git tarafından izlenmez; yalnızca bu veri notu repoya gönderilir.
 - Ham videoların ve gerçek parquet dosyalarının tamamı Git tarafından dışlanıyor.
 - Python ortamı: .venv/. G4 dahil `4be1cca` kontrolünde bütün repoda
   198 test geçti, ffmpeg gerektiren mevcut 1 test atlandı; repo ruff denetimi geçti.
-- Ortak klasöre yükleme kullanıcı tarafından başlatıldı. Yüklemenin tamamlandığı
-  ve uzak klasördeki dosyaların eksiksiz olduğu henüz doğrulanmadı.
-  Beklenen teslim: 36 parquet ve bir labels/Fold1.csv; toplam 37 dosya. Videolar paylaşılmaz.
-- Yerel teslim raporundaki `uploaded_to_shared_folder=false` alanı uzak klasörün
-  güncel durumunu sorgulamaz; tek başına yüklemenin yapılmadığının kanıtı değildir.
+- Ortak Drive teslimi 4 Aralık 2026'da doğrulandı: 36 farklı parquet ve bir
+  Fold1.csv dosyasının adı, bayt boyutu ve MD5 özeti yerel doğrulanmış paketle eşleşiyor.
+- Parquetler [Fold1/Fold1](https://drive.google.com/drive/folders/1aBMCaxXqzmifb-s_I1kPUWdAndErqGJj),
+  etiket [labels (1)](https://drive.google.com/drive/folders/183Gof5lZg-CUOWmBnTjdT02vGw7GQ83j)
+  klasöründedir. Eksik gerekli dosya yoktur; tekrar yükleme yapılmadı.
+- F1_kisi01_5.parquet adında farklı içerikli ek bir kopya da bulunmaktadır.
+  Yerel paketle eşleşen doğru kopya ayrıca mevcut; ek dosya silinmedi.
+  Doğru kopyanın MD5'i: `4f3ab037ba76e9ef2ad5b42a1b958d9d`.
+- Doğrulama kaydı: data/reports/Fold1/drive_dogrulama.json (yerelde, Git dışında).
+  Önceki teslim raporunun sabit `uploaded_to_shared_folder=false` alanı uzak
+  klasörün güncel durumunu sorgulamaz; bu yeni doğrulamayla karıştırılmamalıdır.
 
 Yeniden kontrol (proje kökünden):
 

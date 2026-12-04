@@ -1,6 +1,7 @@
 """G3 kabul senaryoları ve G2→G3 akışı; gerçek video/kamera gerektirmez."""
 
 import json
+import tomllib
 from dataclasses import replace
 from pathlib import Path
 
@@ -152,7 +153,13 @@ def test_eksik_ayar_anlasilir_hata_verir(tmp_path):
 
 
 def test_repodaki_ayarlar_okunur():
-    assert ayar_oku() == AYAR
+    # G5 eşik seçimi bu testi bozmaz; okuyucu mevcut dosyayı kullanmalıdır.
+    ham = tomllib.loads((Path(__file__).parents[1] / "config.toml").read_text(encoding="utf-8"))
+    assert ayar_oku() == GozIsaretAyari(
+        ham["eye"]["uzun_kapanma_s"],
+        ham["eye"]["perclos_esik"],
+        ham["visibility"]["parlaklik_esik"],
+    )
 
 
 @pytest.mark.parametrize(

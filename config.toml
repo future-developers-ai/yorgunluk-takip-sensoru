@@ -1,14 +1,14 @@
 # Herkes yalnızca kendi bölümünü değiştirir.
 
 [eye]
-# Başlangıç değerleri; eşik seçimi G5'te yalnızca Fold1-2 ile yapılır.
+# Kalibrasyon ve PERCLOS ölçümü; işaret eşikleri G5 Fold1–2 seçimiyle aşağıdadır.
 kalibrasyon_canli_s = 30.0
 kalibrasyon_veri_s = 60.0
 perclos_pencere_s = 60.0
 # Kapalı eşiği = açık göz medyanı + oran * (1 - açık göz medyanı).
 kapali_esik_orani = 0.5
-# G3 işaret eşikleri; G5 seçimi henüz yapılmadı.
-uzun_kapanma_s = 1.5
+# G5: Fold1–2 ile seçildi; Fold3 yalnızca kontrol için kullanıldı.
+uzun_kapanma_s = 1.0
 perclos_esik = 0.15
 
 [mouth]

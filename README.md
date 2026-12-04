@@ -8,17 +8,23 @@ MediaPipe Face Landmarker yüzü bulur ve her kare için 478 yüz noktası, 52 b
 > `goz` dalında ortak sözleşme, göz ölçümü, göz işaretleri ve karar/histerezis modülü testlidir.
 > Canlı sistem, uyarı/JSON ve toplu çalıştırıcı entegrasyonu henüz tamamlanmamıştır.
 
-## Mevcut durum (1 Aralık 2026)
+## Mevcut durum (4 Aralık 2026)
 
 - [G1 sözleşme ve veri hazırlığı](docs/goz/G1.md), [G2 göz ölçümü](docs/goz-olcumu.md),
   [G3 göz işaretleri](docs/goz/G3.md) ve [G4 karar/histerezis](docs/goz/G4.md) belgelenmiştir.
 - Fold1 yerel çıkarımı tamamdır: 36 parquet ve 616.732 satır; ayrıntılar
-  [Fold1 veri notundadır](docs/veri/Fold1.md). Ortak klasöre teslimin tamamlandığı doğrulanmamıştır.
-- `4be1cca` üzerinde yerelde 198 test geçti, ffmpeg gerektiren mevcut 1 test atlandı.
-  [GitHub CI başarılıdır](https://github.com/future-developers-ai/yorgunluk-takip-sensoru/actions/runs/46733137154).
+  [Fold1 veri notundadır](docs/veri/Fold1.md). Ortak Drive teslimindeki 36 parquet ve
+  bir etiket dosyası 4 Aralık’ta MD5 özetiyle doğrulanmıştır.
+- Son yerel doğrulamada 291 test geçti, ffmpeg gerektiren mevcut 1 test atlandı.
+  GitHub CI durumu [PR #20](https://github.com/future-developers-ai/yorgunluk-takip-sensoru/pull/20) üzerinden izlenir.
 - Göz çalışmalarını içeren [PR #20](https://github.com/future-developers-ai/yorgunluk-takip-sensoru/pull/20)
   taslaktır; inceleme ve ana dala birleştirme beklemektedir.
-- G5 gerçek veri eşik seçimi yapılmamıştır. Aşağıdaki takvim ve hedeflenen yapı,
+- [G5 göz seçimi](docs/goz/G5.md) dokuz Fold1–Fold2 denemesiyle yapıldı ve seçilen
+  1,0 s / 0,15 eşikleri Fold3’te kontrol edildi. Yakalama ayarda %62,5, kontrolde
+  %41,67; %80 hedefi karşılanmadı. Yanlış alarm her iki grupta ≤1/10 dk.
+- [G6 göz teknik notu](docs/teknik-not/goz.md) ve `scripts/g6_final.py` hazırdır.
+  Ayar PR’ları main’e birleşmeden final test veya v0.1 etiketleme yapılmaz;
+  Fold4 bu çalışma sırasında açılmadı. Aşağıdaki takvim ve hedeflenen yapı
   tamamlanmış işlerin listesi olarak okunmamalıdır.
 
 ## Karar mantığı

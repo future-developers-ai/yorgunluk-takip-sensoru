@@ -36,22 +36,36 @@ def manifest(klasor: Path, fold: int, kisiler: set[int], etiket: Path) -> list[d
             f"fazla={sorted(bulunan.keys() - beklenen)}"
         )
     df = pd.read_csv(etiket)
-    gercek = list(zip(df.katilimci.astype(int), df.sinif.astype(int)))
     hedef = {(k, s) for k in kisiler for s in (0, 5, 10)}
-    if len(gercek) != len(hedef) or set(gercek) != hedef:
-        raise ValueError(f"Fold{fold}: etiketlerde eksik/tekrar/farklı kişi-sınıf var")
+    sureler = {}
+    parcalar = {}
+    for (kisi, sinif), grup in df.groupby(["katilimci", "sinif"]):
+        key = (int(kisi), int(sinif))
+        if len(grup) > 1:
+            adlar = {Path(str(v)).stem for v in grup.video}
+            beklenen_parcalar = {f"{int(sinif)}_{i}" for i in range(1, len(grup) + 1)}
+            if adlar != beklenen_parcalar:
+                raise ValueError(f"Fold{fold}: beklenmeyen tekrar etiket: {key}")
+        sureler[key] = float(grup.sure_sn.sum())
+        parcalar[key] = len(grup)
+    if set(sureler) != hedef:
+        raise ValueError(f"Fold{fold}: etiketlerde eksik/farklı kişi-sınıf var")
     sonuc = []
     for name, p in sorted(bulunan.items()):
         t = pd.read_parquet(p, columns=["t_s"])["t_s"]
         esle = toplu.AD_DESENI.fullmatch(name)
-        row = df[(df.katilimci == int(esle["kisi"])) & (df.sinif == int(esle["sinif"]))].iloc[0]
-        if t.empty or abs(float(t.iloc[-1] - t.iloc[0]) - row.sure_sn) > max(2, 0.02 * row.sure_sn):
+        key = (int(esle["kisi"]), int(esle["sinif"]))
+        beklenen_sure = sureler[key]
+        if t.empty or abs(float(t.iloc[-1] - t.iloc[0]) - beklenen_sure) > max(
+            2, 0.02 * beklenen_sure
+        ):
             raise ValueError(f"Süre/etiket uyuşmazlığı: {name}")
         sonuc.append(
             {
                 "name": name,
                 "bytes": p.stat().st_size,
                 "sha256": hashlib.sha256(p.read_bytes()).hexdigest(),
+                "kaynak_parcalari": parcalar[key],
             }
         )
     return sonuc

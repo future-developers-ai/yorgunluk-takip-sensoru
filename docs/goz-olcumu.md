@@ -88,8 +88,9 @@ Komutlar proje kökünden çalıştırılır:
 başarıyla tamamlandı. Kod `goz` dalında ve
 [PR #20](https://github.com/future-developers-ai/yorgunluk-takip-sensoru/pull/20)
 içindedir; PR taslaktır, ekip incelemesi ve ana dala birleştirme beklemektedir.
-G3 işaretleri ve G4 karar/histerezis uygulanmıştır; başlangıç eşiklerinin G5'te
-gerçek veriden seçilmesi henüz yapılmamıştır.
+G3 işaretleri ve G4 karar/histerezis uygulanmıştır. [G5 göz eşik seçimi](goz/G5.md)
+Fold1–Fold2 ile yapılmış ve seçilen değerler Fold3’te kontrol edilmiştir; %80 yakalama
+hedefine ulaşılamamıştır. G6 final ölçümü henüz yapılmamıştır.
 
 Fold1 çıkarımının toplu teslim raporu data/reports/Fold1/ altında tutulur;
 gerçek veri ve önizlemeler Git'e girmez. Ortak klasör tesliminin durumu

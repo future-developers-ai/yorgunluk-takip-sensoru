@@ -19,8 +19,9 @@ SURE_S = 200.0
 ACIK, KAPALI = 0.1, 0.95
 
 # (başlangıç, bitiş) saniye aralıkları, gözlerin kapalı olduğu yerler.
-# 20–50 sn: 3 sn'de bir 1,2 sn'lik kapanma → uzun_kapanma eşiğinin altında, PERCLOS yükselir.
-KISA_KAPANMALAR = [(20 + 3 * k, 21.2 + 3 * k) for k in range(10)]
+# 20–50 sn: 1,5 sn'de bir 0,6 sn kapanma; G5'teki 1,0 sn sınırının altında.
+# Toplam kapalı süre ve yaklaşık %40 oran korunur; PERCLOS yükselir.
+KISA_KAPANMALAR = [(20 + 1.5 * k, 20.6 + 1.5 * k) for k in range(20)]
 UZUN_KAPANMA = (62.0, 64.5)  # 2,5 sn kesintisiz → uzun_kapanma (güçlü işaret)
 
 
