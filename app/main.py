@@ -14,7 +14,7 @@ otomatik olarak gerçek sürümleri kullanır.
 """
 
 import argparse
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 import sys
 from typing import TextIO
@@ -23,9 +23,11 @@ import cv2
 
 from app.alert import ses_cal
 from app.output import PanelCiktisi
+from app.overlay import CizimBilgisi, isaretle
 from capture.source import KareKaynagi
 from capture.tracker import YuzAnalizci
 from contracts import Decision, FaceObs, Features, Frame, Isaret, Vote
+from features.eye import GozOlcer, ayar_oku as goz_ayari_oku
 from features.mouth import AgizOlcer
 from features.visibility import GorunurlukOlcer
 from rules.belirsiz import BelirsizAyari, ayar_oku as belirsiz_ayari_oku, belirsiz_oyu
@@ -80,6 +82,7 @@ class KareSonucu:
     kalan_kalibrasyon_s: float
     karar: Decision
     panel_kaydi: dict | None
+    cizim: CizimBilgisi | None = None
 
 
 class CanliSistem:
@@ -111,6 +114,15 @@ class CanliSistem:
             else None
         )
         self._panel = PanelCiktisi(self._uyari_ayari, akis=akis)
+
+        # Göz ölçümü yalnızca ekranda gösterilir; karar kuralına bağlı değildir.
+        try:
+            self._goz: GozOlcer | None = GozOlcer(
+                replace(goz_ayari_oku(), kalibrasyon_canli_s=self.kalibrasyon_s)
+            )
+        except (OSError, ValueError):
+            self._goz = None
+        self._son_uyari_t: float | None = None
 
         self._baslangic_t: float | None = None
         self._onceki_durum = "uyanik"
@@ -178,8 +190,32 @@ class CanliSistem:
         self._durum_baslangic_s = karar.baslangic_s
 
         kayit = self._panel.isle(karar)
-        if kayit is not None and kayit["uyari"] and karar.durum == "yorgun" and self.ses_etkin:
-            ses_cal()
+        if kayit is not None and kayit["uyari"]:
+            self._son_uyari_t = t_s
+            if karar.durum == "yorgun" and self.ses_etkin:
+                ses_cal()
+
+        goz_olcum = self._goz_olc(obs)
+        cizim = CizimBilgisi(
+            t_s=t_s,
+            durum=karar.durum,
+            neden=karar.neden,
+            kalan_kalibrasyon_s=kalan,
+            goz_skor=goz_skor,
+            goz_esik=self._goz.kapali_esik if self._goz is not None else None,
+            perclos=goz_olcum.perclos if goz_olcum is not None else None,
+            kapali_sure_s=goz_olcum.kapali_sure_s if goz_olcum is not None else None,
+            jaw_open=obs.jaw_open,
+            jaw_esik=self._agiz_ayari.jaw_esik,
+            esneme_sayisi=agiz_oz.esneme_sayisi if agiz_oz is not None else None,
+            parlaklik=parlaklik,
+            yaw_deg=yaw_deg,
+            pitch_deg=pitch_deg,
+            roll_deg=bas_olcum.roll_deg if bas_olcum is not None else None,
+            pitch_hizi_deg_s=pitch_hizi,
+            bas_kalibre_mi=bas_olcum.kalibre_mi if bas_olcum is not None else False,
+            son_uyari_t_s=self._son_uyari_t,
+        )
 
         return KareSonucu(
             t_s=t_s,
@@ -187,27 +223,26 @@ class CanliSistem:
             kalan_kalibrasyon_s=kalan,
             karar=karar,
             panel_kaydi=kayit,
+            cizim=cizim,
         )
 
+    def _goz_olc(self, obs: FaceObs) -> Features | None:
+        """Göz ölçümünü günceller; ekran için olduğundan hata oturumu düşürmez."""
+        if self._goz is None:
+            return None
+        try:
+            return self._goz.obs_guncelle(obs)
+        except ValueError:
+            # Örn. kalibrasyonda gözler kapalıydı. Karar hattı etkilenmez.
+            self._goz = None
+            return None
 
-def _ekran_ciz(kare: Frame, sonuc: KareSonucu) -> None:
-    if kare.goruntu is None:
+
+def _ekran_ciz(kare: Frame, sonuc: KareSonucu, obs: FaceObs) -> None:
+    """Yüz çizgilerini ve bilgi bandını kareye çizer (kurallar: app/overlay.py)."""
+    if kare.goruntu is None or sonuc.cizim is None:
         return
-    goruntu = kare.goruntu
-    cv2.rectangle(goruntu, (0, 0), (goruntu.shape[1], 64), (0, 0, 0), -1)
-    if not sonuc.kalibre_mi:
-        metin = f"30 saniye kameraya bakin... Kalan: {sonuc.kalan_kalibrasyon_s:.1f}s"
-        renk = (0, 220, 255)
-    else:
-        neden = f" ({sonuc.karar.neden})" if sonuc.karar.neden else ""
-        metin = f"Durum: {sonuc.karar.durum.upper()}{neden}"
-        renk = {
-            "uyanik": (0, 230, 0),
-            "hafif_uykulu": (0, 200, 255),
-            "yorgun": (0, 0, 255),
-            "belirsiz": (180, 180, 180),
-        }.get(sonuc.karar.durum, (255, 255, 255))
-    cv2.putText(goruntu, metin, (12, 40), cv2.FONT_HERSHEY_SIMPLEX, 0.75, renk, 2)
+    isaretle(kare.goruntu, obs, sonuc.cizim)
 
 
 def calistir(
@@ -240,7 +275,7 @@ def calistir(
             sonuc = sistem.obs_isle(obs)
             islenen += 1
             if not ekransiz:
-                _ekran_ciz(kare, sonuc)
+                _ekran_ciz(kare, sonuc, obs)
                 cv2.imshow("Operator Yorgunluk Takip (q: cikis)", kare.goruntu)
                 if cv2.waitKey(1) & 0xFF == ord("q"):
                     break
