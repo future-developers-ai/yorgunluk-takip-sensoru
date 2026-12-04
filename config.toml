@@ -35,3 +35,9 @@ isaret_pencere_s = 5.0  # saniye; geçerli işaretlerin azami yaşı
 hemen_once_s = 3.0      # saniye; yüz kaybından önceki işaretin azami yaşı
 giris_s = 0.5           # X: yeni koşulun sürmesi gereken saniye
 cikis_s = 2.0           # Y: mevcut koşulun yok olması gereken saniye
+
+[head]
+# G5 ayarı: Fold1+Fold2 (72 video) üzerinde seçildi, Fold3 (36 video) ile doğrulandı.
+pitch_esik_derece = 15.0   # nötr duruşa göre öne eğilme eşiği (derece)
+pitch_hiz_esik = 10.0      # hızlı baş düşmesi eşiği (derece/saniye)
+goz_kapali_esik = 0.45     # 0-1 arası göz kapanma skoru eşiği
