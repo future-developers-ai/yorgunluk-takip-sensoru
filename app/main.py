@@ -21,9 +21,9 @@ from typing import TextIO
 
 import cv2
 
-from app.alert import ses_cal
 from app.output import PanelCiktisi
 from app.overlay import CizimBilgisi, isaretle
+from app.ses import BasEgimiKurali, NabizSesi, ses_ayari_oku
 from capture.source import KareKaynagi
 from capture.tracker import YuzAnalizci
 from contracts import Decision, FaceObs, Features, Frame, Isaret, Vote
@@ -124,6 +124,12 @@ class CanliSistem:
             self._goz = None
         self._son_uyari_t: float | None = None
 
+        # Nabız sesi: `yorgun` ya da baş eğimi kuralıyla tetiklenir (app/ses.py).
+        self._ses_ayari = ses_ayari_oku()
+        self._bas_egimi = BasEgimiKurali(self._ses_ayari)
+        self._nabiz = NabizSesi(self._ses_ayari) if ses_etkin else None
+        self._son_ses_t: float | None = None
+
         self._baslangic_t: float | None = None
         self._onceki_durum = "uyanik"
         self._durum_baslangic_s = 0.0
@@ -192,8 +198,21 @@ class CanliSistem:
         kayit = self._panel.isle(karar)
         if kayit is not None and kayit["uyari"]:
             self._son_uyari_t = t_s
-            if karar.durum == "yorgun" and self.ses_etkin:
-                ses_cal()
+
+        roll_deg = bas_olcum.roll_deg if bas_olcum is not None else None
+        bas_kalibre = bas_olcum is not None and bas_olcum.kalibre_mi
+        egim = self._bas_egimi.guncelle(
+            t_s,
+            pitch_deg if bas_kalibre else None,
+            roll_deg if bas_kalibre else None,
+        )
+        if karar.durum == "yorgun" or egim:
+            self._son_ses_t = t_s
+            if self._nabiz is not None:
+                self._nabiz.tetikle()
+        ses_aktif = (
+            self._son_ses_t is not None and (t_s - self._son_ses_t) < self._ses_ayari.tutma_s
+        )
 
         goz_olcum = self._goz_olc(obs)
         cizim = CizimBilgisi(
@@ -211,10 +230,11 @@ class CanliSistem:
             parlaklik=parlaklik,
             yaw_deg=yaw_deg,
             pitch_deg=pitch_deg,
-            roll_deg=bas_olcum.roll_deg if bas_olcum is not None else None,
+            roll_deg=roll_deg,
             pitch_hizi_deg_s=pitch_hizi,
-            bas_kalibre_mi=bas_olcum.kalibre_mi if bas_olcum is not None else False,
+            bas_kalibre_mi=bas_kalibre,
             son_uyari_t_s=self._son_uyari_t,
+            ses_aktif=ses_aktif,
         )
 
         return KareSonucu(
@@ -225,6 +245,11 @@ class CanliSistem:
             panel_kaydi=kayit,
             cizim=cizim,
         )
+
+    def kapat(self) -> None:
+        """Arka plandaki nabız sesini durdurur."""
+        if self._nabiz is not None:
+            self._nabiz.kapat()
 
     def _goz_olc(self, obs: FaceObs) -> Features | None:
         """Göz ölçümünü günceller; ekran için olduğundan hata oturumu düşürmez."""
@@ -267,18 +292,21 @@ def calistir(
             ses_etkin=not ekransiz,
         )
         onceki_ms = -1
-        for kare in kaynak:
-            ms = max(round(kare.t_s * 1000), onceki_ms + 1)
-            onceki_ms = ms
-            assert kare.goruntu is not None
-            obs = analizci.analiz_et(kare.goruntu, ms)
-            sonuc = sistem.obs_isle(obs)
-            islenen += 1
-            if not ekransiz:
-                _ekran_ciz(kare, sonuc, obs)
-                cv2.imshow("Operator Yorgunluk Takip (q: cikis)", kare.goruntu)
-                if cv2.waitKey(1) & 0xFF == ord("q"):
-                    break
+        try:
+            for kare in kaynak:
+                ms = max(round(kare.t_s * 1000), onceki_ms + 1)
+                onceki_ms = ms
+                assert kare.goruntu is not None
+                obs = analizci.analiz_et(kare.goruntu, ms)
+                sonuc = sistem.obs_isle(obs)
+                islenen += 1
+                if not ekransiz:
+                    _ekran_ciz(kare, sonuc, obs)
+                    cv2.imshow("Operator Yorgunluk Takip (q: cikis)", kare.goruntu)
+                    if cv2.waitKey(1) & 0xFF == ord("q"):
+                        break
+        finally:
+            sistem.kapat()
     if not ekransiz:
         cv2.destroyAllWindows()
     return islenen

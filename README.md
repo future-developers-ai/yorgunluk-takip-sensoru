@@ -86,6 +86,12 @@ Oturumun ilk 30 saniyesinde operatörün normal duruşu ve göz açıklığı ka
 python -m app.main --source 0
 ```
 
+**Nabız sesi.** Durum `yorgun` olunca ya da baş eğimi kuralı sağlanınca ses, son tetiklemeden sonra
+5 sn boyunca nabız gibi tekrarlar (400 ms bip, 300 ms sessizlik). Baş eğimi kuralı, kalibre nötr
+duruşa göre başın öne ≥ 10° ya da sağa/sola yana ≥ 8° eğilip 1 sn kesintisiz kalmasıdır; göz
+kapanması aranmaz. Bu sırada pencerede kırmızı çerçeve ve "SES" yazısı görünür. Eşikler
+`config.toml` içindeki `[ses]` bölümündedir; `--ekransiz` ile ses kapalıdır.
+
 Bir video dosyasını ekransız işleyip JSON Lines panel çıktısı üretmek için:
 
 ```bash
@@ -139,7 +145,7 @@ ruff check . --select E4,E7,E9,F
 `yorgun` kararı yalnızca birleştirme modülünde verilir: son pencerede en az bir güçlü işaret ya da en az iki farklı zayıf işaret gerekir.
 
 **Karar sırası:**
-1. Yorgunluk kuralı sağlanıyorsa durum `yorgun` olur *(ekranda yazı + kısa ses)*.
+1. Yorgunluk kuralı sağlanıyorsa durum `yorgun` olur *(ekranda yazı + nabız gibi tekrarlayan ses)*.
 2. Yüz kaybolmuşsa ve kaybolmadan hemen önce bir yorgunluk işareti ya da baş düşmesi görülmüşse durum `yorgun` olarak kalır.
 3. Yüz görünmüyorsa, görüntü karanlıksa ya da baş aşırı dönükse durum `belirsiz` olur *(uyarı yok)*.
 4. En az bir zayıf işaret varsa durum `hafif_uykulu` olur *(ekranda yazı)*.

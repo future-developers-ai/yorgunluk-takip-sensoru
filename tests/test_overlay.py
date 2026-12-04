@@ -103,3 +103,16 @@ def test_uyari_yazisi_yalniz_uc_saniye_gorunur():
     eski = _bos_kare()
     isaretle(eski, FaceObs(), CizimBilgisi(t_s=10.0, durum="yorgun", son_uyari_t_s=5.0))
     assert not _renk_var(eski, (0, 215, 255), sag_ust)
+
+
+def test_ses_aktifken_kirmizi_cerceve_ve_ses_yazisi_cizilir():
+    ses = _bos_kare()
+    isaretle(ses, FaceObs(), CizimBilgisi(t_s=10.0, durum="yorgun", ses_aktif=True))
+    kenar = (slice(200, 300), slice(0, 6))
+    assert _renk_var(ses, (60, 60, 240), kenar)
+    sag_ses = (slice(85, 125), slice(GENISLIK - 200, GENISLIK))
+    assert _renk_var(ses, (60, 60, 240), sag_ses)
+
+    sessiz = _bos_kare()
+    isaretle(sessiz, FaceObs(), CizimBilgisi(t_s=10.0, durum="yorgun", ses_aktif=False))
+    assert not _renk_var(sessiz, (60, 60, 240), kenar)

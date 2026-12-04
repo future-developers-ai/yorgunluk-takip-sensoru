@@ -23,6 +23,16 @@ sik_esneme_esik = 2     # bu kadar veya daha fazla esnemede işaret üretilir
 bekleme_s = 30.0        # aynı uyarının tekrar etmemesi için bekleme süresi (saniye)
 json_periyot_s = 1.0    # panel JSON satırı yazım periyodu (saniye)
 
+[ses]
+# Canlı sistemde nabız gibi tekrarlayan uyarı sesi (app/ses.py); G5 ayarı değildir.
+# Ses, durum `yorgun` olunca ya da baş eğimi eşiği aşınca başlar.
+pitch_esik_derece = 10.0  # öne eğilme eşiği (kalibre nötr duruşa göre, derece)
+roll_esik_derece = 8.0    # yana yatma eşiği (sağ ve sol, mutlak değer, derece)
+bas_sure_s = 1.0          # eşiğin kesintisiz aşılması gereken süre (saniye)
+tutma_s = 5.0             # son tetiklemeden sonra sesin süreceği süre (saniye)
+vurus_ms = 400            # tek bip süresi (milisaniye)
+ara_ms = 300              # bipler arası sessizlik (milisaniye)
+
 [karar]
 # G5 ayarı (yalnızca X=giris_s ve Y=cikis_s Sena tarafından ayarlandı).
 isaret_pencere_s = 5.0  # saniye; geçerli işaretlerin azami yaşı

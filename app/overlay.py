@@ -9,6 +9,8 @@ Bu modül yalnızca görüntünün üstüne çizer; karar vermez ve ölçüm yap
 * Üstte siyah bilgi bandı, solunda durum rengiyle şerit; dört satır:
   durum ve neden, göz, ağız, baş. Yüz yoksa ilgili satır "olculemedi" yazar.
 * Yeni uyarı çıktıysa sağ üstte 3 saniye "UYARI".
+* Nabız sesi çalarken görüntünün çevresinde kırmızı çerçeve ve bandın sağında
+  "SES" yazısı (ses: durum `yorgun` ya da baş eğimi kuralı, bkz. app/ses.py).
 
 Metinler ASCII'dir: OpenCV'nin Hershey yazı tipi Türkçe harf çizemez.
 """
@@ -37,6 +39,8 @@ GOZ_KAPALI = (60, 60, 240)
 AGIZ_KAPALI = (230, 160, 60)
 AGIZ_ACIK = (0, 140, 255)
 NOKTA = (200, 200, 200)
+SES_RENGI = (60, 60, 240)
+CERCEVE_KALINLIGI = 8
 
 BAND_YUKSEKLIGI = 128
 UYARI_SURESI_S = 3.0
@@ -64,6 +68,7 @@ class CizimBilgisi:
     pitch_hizi_deg_s: float | None = None
     bas_kalibre_mi: bool = False
     son_uyari_t_s: float | None = None  # son yeni uyarının zamanı
+    ses_aktif: bool = False  # nabız sesi şu an çalıyor mu (app/ses.py)
 
 
 def _yaz(img: np.ndarray, metin: str, y: int, renk: tuple[int, int, int] = (255, 255, 255)) -> None:
@@ -149,8 +154,28 @@ def _bilgi_bandi(img: np.ndarray, b: CizimBilgisi) -> None:
         cv2.putText(img, "UYARI", konum, yazi, 1.4, (0, 0, 0), 6)
         cv2.putText(img, "UYARI", konum, yazi, 1.4, (0, 215, 255), 3)
 
+    if b.ses_aktif:
+        yazi = cv2.FONT_HERSHEY_SIMPLEX
+        konum = (gen - 190, 110)
+        cv2.putText(img, "SES", konum, yazi, 0.9, (0, 0, 0), 5)
+        cv2.putText(img, "SES", konum, yazi, 0.9, SES_RENGI, 2)
+
+
+def _ses_cercevesi(img: np.ndarray, b: CizimBilgisi) -> None:
+    if not b.ses_aktif:
+        return
+    yuk, gen = img.shape[:2]
+    cv2.rectangle(
+        img,
+        (0, 0),
+        (gen - 1, yuk - 1),
+        SES_RENGI,
+        CERCEVE_KALINLIGI,
+    )
+
 
 def isaretle(goruntu: np.ndarray, obs: FaceObs, bilgi: CizimBilgisi) -> None:
     """`goruntu` (BGR, uint8) üzerine yüz çizgilerini ve bilgi bandını yerinde çizer."""
     _yuz_cizgileri(goruntu, obs, bilgi)
     _bilgi_bandi(goruntu, bilgi)
+    _ses_cercevesi(goruntu, bilgi)
