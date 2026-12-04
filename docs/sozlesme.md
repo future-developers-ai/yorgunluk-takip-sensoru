@@ -29,8 +29,11 @@ df.loc[:, SUTUNLAR].to_parquet("F1_kisi03_10.parquet", index=False)
 - Bir satır, çıkarımda işlenen bir kaynak kareye aittir. Görüntü saklanmaz.
 - ClickUp çıkarım görevinin kabul ölçütü: her kaynak kare için bir satır.
   Zaman kaynak videodan alınır; satır sayısından türetilmez. Yüz bulunmasa da
-  işlenen karenin satırı korunur. Daha önce paylaşılan 15 kare/sn örnekleme
-  planı bu ölçütten farklıdır; ekip açıkça değiştirmedikçe kare atlanmaz.
+  işlenen karenin satırı korunur. Parquet dosyalarında kare atlanmaz.
+  Sistem kuralları ve ölçüm 15 kare/sn'de çalışır (ekip kararı): toplu
+  çalıştırıcı (`scripts/run_rules.py`) parquet'i her 1/15 saniyelik aralıktan
+  ilk kareyi tutarak indirir; kaynak 15 kare/sn'den yavaşsa kare atılmaz.
+  Canlı sistemin hedefi en az 15 kare/sn'dir. Zaman her durumda kaynaktan gelir.
   Videoyu açma/okuma hataları çıkarım raporuna yazılır.
 - Ham videolar, gerçek parquet ve kişi bilgileri Git'e eklenmez. Ortak klasörde
   Fold1–4 paylaşımı ClickUp veri rehberine göre yapılır. Fold3 kontrol, Fold4

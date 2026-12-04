@@ -20,6 +20,7 @@ env/
 .DS_Store
 Thumbs.db
 outputs/
+cikti/
 runs/
 logs/
 *.avi

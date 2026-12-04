@@ -1,0 +1,169 @@
+{
+  "tarih": "2026-12-04",
+  "olcum_motoru_commit": "1c96be3879d3771e82e5da14b3f2415a4db7ae2f",
+  "ekip_kaynaklari": {
+    "main": "bd7d66a9d46b4c131ac059c8f8d25d9d1e64e7b5",
+    "behlul/g4-toplu-calistirici": "ec09e8a69511e7b4e619c1c5b8c14cba42f83798",
+    "bas/g5-bas-ayari": "64d6ce90909e916ee2c51042c1a58103c6c1219b",
+    "agiz/g5-esneme-ayari": "a26211c9c5f7113c1ee389f3d59361a01f57011f"
+  },
+  "fps": 15,
+  "workers": 6,
+  "secim_kurali": "alarm<=1; yakalama, ayrım, az alarm; eşitlikte başlangıca yakınlık",
+  "ayar_verisi": {
+    "katilimci": 24,
+    "video": 72,
+    "foldlar": [
+      1,
+      2
+    ]
+  },
+  "denemeler": [
+    {
+      "uzun_kapanma_s": 1.0,
+      "perclos_esik": 0.05,
+      "videolar": 72,
+      "katilimcilar": 24,
+      "metrikler": {
+        "yanlis_alarm_10dk": 0.04547755643726006,
+        "uykulu_yakalama": 0.625,
+        "kisi_ici_ayrim": 0.625,
+        "kisi_ici_siralama": 0.5,
+        "belirsiz_orani": 0.0020599277372181308
+      }
+    },
+    {
+      "uzun_kapanma_s": 1.0,
+      "perclos_esik": 0.1,
+      "videolar": 72,
+      "katilimcilar": 24,
+      "metrikler": {
+        "yanlis_alarm_10dk": 0.04547755643726006,
+        "uykulu_yakalama": 0.625,
+        "kisi_ici_ayrim": 0.625,
+        "kisi_ici_siralama": 0.4166666666666667,
+        "belirsiz_orani": 0.002149230067160548
+      }
+    },
+    {
+      "uzun_kapanma_s": 1.0,
+      "perclos_esik": 0.15,
+      "videolar": 72,
+      "katilimcilar": 24,
+      "metrikler": {
+        "yanlis_alarm_10dk": 0.04547755643726006,
+        "uykulu_yakalama": 0.625,
+        "kisi_ici_ayrim": 0.625,
+        "kisi_ici_siralama": 0.375,
+        "belirsiz_orani": 0.002149230067160548
+      }
+    },
+    {
+      "uzun_kapanma_s": 1.5,
+      "perclos_esik": 0.05,
+      "videolar": 72,
+      "katilimcilar": 24,
+      "metrikler": {
+        "yanlis_alarm_10dk": 0.04547755643726006,
+        "uykulu_yakalama": 0.5833333333333334,
+        "kisi_ici_ayrim": 0.5833333333333334,
+        "kisi_ici_siralama": 0.5,
+        "belirsiz_orani": 0.0020599277372181308
+      }
+    },
+    {
+      "uzun_kapanma_s": 1.5,
+      "perclos_esik": 0.1,
+      "videolar": 72,
+      "katilimcilar": 24,
+      "metrikler": {
+        "yanlis_alarm_10dk": 0.04547755643726006,
+        "uykulu_yakalama": 0.5833333333333334,
+        "kisi_ici_ayrim": 0.5833333333333334,
+        "kisi_ici_siralama": 0.2916666666666667,
+        "belirsiz_orani": 0.002149230067160548
+      }
+    },
+    {
+      "uzun_kapanma_s": 1.5,
+      "perclos_esik": 0.15,
+      "videolar": 72,
+      "katilimcilar": 24,
+      "metrikler": {
+        "yanlis_alarm_10dk": 0.04547755643726006,
+        "uykulu_yakalama": 0.5833333333333334,
+        "kisi_ici_ayrim": 0.5833333333333334,
+        "kisi_ici_siralama": 0.20833333333333334,
+        "belirsiz_orani": 0.002149230067160548
+      }
+    },
+    {
+      "uzun_kapanma_s": 2.0,
+      "perclos_esik": 0.05,
+      "videolar": 72,
+      "katilimcilar": 24,
+      "metrikler": {
+        "yanlis_alarm_10dk": 0.04547755643726006,
+        "uykulu_yakalama": 0.5,
+        "kisi_ici_ayrim": 0.5,
+        "kisi_ici_siralama": 0.4583333333333333,
+        "belirsiz_orani": 0.0020599277372181308
+      }
+    },
+    {
+      "uzun_kapanma_s": 2.0,
+      "perclos_esik": 0.1,
+      "videolar": 72,
+      "katilimcilar": 24,
+      "metrikler": {
+        "yanlis_alarm_10dk": 0.04547755643726006,
+        "uykulu_yakalama": 0.5,
+        "kisi_ici_ayrim": 0.5,
+        "kisi_ici_siralama": 0.2916666666666667,
+        "belirsiz_orani": 0.002149230067160548
+      }
+    },
+    {
+      "uzun_kapanma_s": 2.0,
+      "perclos_esik": 0.15,
+      "videolar": 72,
+      "katilimcilar": 24,
+      "metrikler": {
+        "yanlis_alarm_10dk": 0.04547755643726006,
+        "uykulu_yakalama": 0.5,
+        "kisi_ici_ayrim": 0.5,
+        "kisi_ici_siralama": 0.20833333333333334,
+        "belirsiz_orani": 0.002149230067160548
+      }
+    }
+  ],
+  "secilen": {
+    "uzun_kapanma_s": 1.0,
+    "perclos_esik": 0.15,
+    "videolar": 72,
+    "katilimcilar": 24,
+    "metrikler": {
+      "yanlis_alarm_10dk": 0.04547755643726006,
+      "uykulu_yakalama": 0.625,
+      "kisi_ici_ayrim": 0.625,
+      "kisi_ici_siralama": 0.375,
+      "belirsiz_orani": 0.002149230067160548
+    }
+  },
+  "fold3_kontrol": {
+    "uzun_kapanma_s": 1.0,
+    "perclos_esik": 0.15,
+    "videolar": 36,
+    "katilimcilar": 12,
+    "metrikler": {
+      "yanlis_alarm_10dk": 0.24854444825871783,
+      "uykulu_yakalama": 0.4166666666666667,
+      "kisi_ici_ayrim": 0.4166666666666667,
+      "kisi_ici_siralama": 0.3333333333333333,
+      "belirsiz_orani": 0.03291232177907829
+    }
+  },
+  "kontrole_gore_esik_degistirilmedi": true,
+  "fold4_acildi": false,
+  "son_config_sha256": "f6259ce79ea2da026a7021fd8c2581bfb6ff715d5fbcba06a87c230786fd27a7"
+}

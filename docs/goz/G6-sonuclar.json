@@ -1,0 +1,56 @@
+{
+  "baslangic_utc": "2026-12-04T13:19:43.936018+00:00",
+  "commit": "51bdbde656d5701a3f732ae769173d249291004a",
+  "config_sha256": "f6259ce79ea2da026a7021fd8c2581bfb6ff715d5fbcba06a87c230786fd27a7",
+  "tag": "v0.1",
+  "durum": "tamamlandi",
+  "metrikler": {
+    "yanlis_alarm_10dk": 0.17879712437744513,
+    "uykulu_yakalama": 0.6666666666666666,
+    "kisi_ici_ayrim": 0.6666666666666666,
+    "kisi_ici_siralama": 0.25,
+    "belirsiz_orani": 0.0
+  },
+  "videolar": 36,
+  "katilimcilar": 12,
+  "parquet_dosyalari": 36,
+  "atlanan_video": 0,
+  "final_kosu_sayisi": 1,
+  "rapor_tarihi": "2026-12-04",
+  "raporlanma_utc": "2026-12-04T13:25:00.774151+00:00",
+  "esikler_test_sonrasi_degistirilmedi": true,
+  "config_dosya_sha256": "3a543d80f9e1d27fadb0a14cb41504b7c778c6d173500ce6d3898359f334c5a2",
+  "kaynak_manifest_sha256": "be615d0aae57277c695c7479d99835d249e17a921de1e94eb36fdb1c4c8a93ca",
+  "hedef_sonuclari": {
+    "yanlis_alarm_10dk": {
+      "hedef_yonu": "<=",
+      "hedef": 1.0,
+      "olculen": 0.17879712437744513,
+      "sonuc": "ulaşıldı"
+    },
+    "uykulu_yakalama": {
+      "hedef_yonu": ">=",
+      "hedef": 0.8,
+      "olculen": 0.6666666666666666,
+      "sonuc": "ulaşılamadı"
+    },
+    "kisi_ici_ayrim": {
+      "hedef_yonu": ">=",
+      "hedef": 0.8,
+      "olculen": 0.6666666666666666,
+      "sonuc": "ulaşılamadı"
+    },
+    "kisi_ici_siralama": {
+      "hedef_yonu": null,
+      "hedef": null,
+      "olculen": 0.25,
+      "sonuc": "raporlandı"
+    },
+    "belirsiz_orani": {
+      "hedef_yonu": null,
+      "hedef": null,
+      "olculen": 0.0,
+      "sonuc": "raporlandı"
+    }
+  }
+}
