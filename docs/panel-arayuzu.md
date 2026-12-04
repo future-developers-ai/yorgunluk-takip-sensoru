@@ -22,7 +22,7 @@ Bir JSON satırı şu durumlarda üretilir:
 ## Uyarı Seviyeleri ve Bekleme Süresi
 
 - `hafif_uykulu`: Ekranda yazı uyarısı (`seviye="yazi"`, ses çalmaz).
-- `yorgun`: Ekranda yazı ve kısa ses uyarısı (`seviye="ses"`).
+- `yorgun`: Ekranda yazı ve ses uyarısı (`seviye="ses"`). Canlı sistemde ses nabız gibi tekrarlar (`app/ses.py`, `config.toml` `[ses]`); baş eğimi eşiği aşılınca da çalar, JSON kaydı değişmez.
 - `uyanik` ve `belirsiz`: Uyarı üretilmez.
 - Aynı seviyedeki uyarı, `[uyari].bekleme_s` (başlangıç değeri `10.0` sn) dolmadan tekrar üretilmez.
 

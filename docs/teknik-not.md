@@ -36,7 +36,7 @@ içindedir. Kurallar ve ölçüm 15 kare/sn'de çalışır (ekip kararı).
 (canlıda ilk 30 sn) alınır ve aynı kişinin 5/10 videolarına aktarılır; kalibrasyon
 kareleri ölçüme katılmaz. Başka kişiden referans alınmaz.
 
-**Uyarı.** `hafif_uykulu` → ekranda yazı; `yorgun` → yazı + kısa ses; `uyanik` ve
+**Uyarı.** `hafif_uykulu` → ekranda yazı; `yorgun` → yazı + nabız gibi tekrarlayan ses (canlıda `[ses]`, `app/ses.py`); `uyanik` ve
 `belirsiz` → uyarı yok. Aynı seviye `bekleme_s` dolmadan tekrarlanmaz; daha yüksek
 seviyeye geçiş beklemeden uyarır. Panel çıktısı JSON Lines'tır; her satırda
 `t_s`, `durum`, `neden`, `uyari` alanları bulunur (`docs/panel-arayuzu.md`).
