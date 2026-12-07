@@ -50,8 +50,9 @@ def test_canli_sistem_kalibrasyon_ve_json_uretir(tmp_path):
         son = sistem.obs_isle(
             FaceObs(timestamp_ms=3000, yuz_var=True, jaw_open=0.05, parlaklik=120.0)
         )
+        sistem.obs_isle(FaceObs(timestamp_ms=4000, yuz_var=True, jaw_open=0.05, parlaklik=10.0))
         karanlik = sistem.obs_isle(
-            FaceObs(timestamp_ms=4000, yuz_var=True, jaw_open=0.05, parlaklik=10.0)
+            FaceObs(timestamp_ms=6000, yuz_var=True, jaw_open=0.05, parlaklik=10.0)
         )
 
     assert ilk.kalibre_mi is False
@@ -64,6 +65,72 @@ def test_canli_sistem_kalibrasyon_ve_json_uretir(tmp_path):
     assert len(satirlar) >= 2
     for kayit in satirlar:
         assert set(kayit.keys()) == set(PANEL_ALANLARI)
+
+
+def test_canli_sistem_uzun_goz_kapanmasi_yorgun_uretir():
+    sistem = CanliSistem(kalibrasyon_s=1.0, ses_etkin=False)
+    for ms in (0, 500, 1100):
+        sistem.obs_isle(
+            FaceObs(
+                timestamp_ms=ms,
+                yuz_var=True,
+                eye_blink_left=0.05,
+                eye_blink_right=0.05,
+                jaw_open=0.05,
+                parlaklik=120.0,
+            )
+        )
+    # Gözler 3.5 sn kapalı (uzun_kapanma > 1.0s + histerezis giris_s >= 1.5s)
+    son = None
+    for ms in range(1500, 5500, 500):
+        son = sistem.obs_isle(
+            FaceObs(
+                timestamp_ms=ms,
+                yuz_var=True,
+                eye_blink_left=0.90,
+                eye_blink_right=0.90,
+                jaw_open=0.05,
+                parlaklik=120.0,
+            )
+        )
+    assert son is not None
+    assert son.karar.durum == "yorgun"
+    assert "goz_kapali" in son.karar.neden
+    assert son.cizim is not None
+    assert son.cizim.ses_aktif is True
+
+
+def test_esneme_sesli_alarm_vermez_hafif_uykulu_kalir():
+    sistem = CanliSistem(kalibrasyon_s=0.5, ses_etkin=False)
+    for ms in (0, 600):
+        sistem.obs_isle(
+            FaceObs(
+                timestamp_ms=ms,
+                yuz_var=True,
+                eye_blink_left=0.05,
+                eye_blink_right=0.05,
+                jaw_open=0.05,
+                parlaklik=120.0,
+            )
+        )
+    # 2 esneme (her biri > 1 sn)
+    son = None
+    for ms in (1000, 1600, 2200, 2600, 3200, 3800, 4400, 6000):
+        jaw = 0.8 if ms in (1000, 1600, 2200, 3200, 3800, 4400) else 0.05
+        son = sistem.obs_isle(
+            FaceObs(
+                timestamp_ms=ms,
+                yuz_var=True,
+                eye_blink_left=0.05,
+                eye_blink_right=0.05,
+                jaw_open=jaw,
+                parlaklik=120.0,
+            )
+        )
+    assert son is not None
+    assert son.karar.durum == "hafif_uykulu"
+    assert son.cizim is not None
+    assert son.cizim.ses_aktif is False
 
 
 def test_calistir_video_dosyasindan_jsonl_olusturur(tmp_path):

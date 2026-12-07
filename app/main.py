@@ -26,51 +26,21 @@ from app.overlay import CizimBilgisi, isaretle
 from app.ses import BasEgimiKurali, NabizSesi, ses_ayari_oku
 from capture.source import KareKaynagi
 from capture.tracker import YuzAnalizci
-from contracts import Decision, FaceObs, Features, Frame, Isaret, Vote
+from contracts import Decision, FaceObs, Features, Frame, Isaret
 from features.eye import GozOlcer, ayar_oku as goz_ayari_oku
+from features.head import BasOlcer
 from features.mouth import AgizOlcer
 from features.visibility import GorunurlukOlcer
+from rules.bas_dusmesi import bas_dusmesi_isareti
 from rules.belirsiz import BelirsizAyari, ayar_oku as belirsiz_ayari_oku, belirsiz_oyu
 from rules.esneme_isareti import esneme_isareti
+from rules.goz_isaretleri import (
+    GozIsaretAyari,
+    ayar_oku as goz_isaret_ayari_oku,
+    goz_isaretleri,
+)
+from rules.karar import KararAyari, KararVerici, ayar_oku as karar_ayari_oku
 from yorgunluk.config import AgizAyari, UyariAyari, agiz_ayari_oku, uyari_ayari_oku
-
-try:
-    from features.head import BasOlcer
-except ImportError:  # pragma: no cover  PR #16 birleşmeden önce yedek
-    BasOlcer = None
-
-try:
-    from rules.bas_dusmesi import bas_dusmesi_isareti
-except ImportError:  # pragma: no cover  G3 PR birleşmeden önce yedek
-    bas_dusmesi_isareti = None
-
-
-def _yedek_karar(
-    t_s: float,
-    isaretler: list[Isaret],
-    oy: Vote | None,
-    onceki_durum: str,
-    baslangic_s: float,
-) -> Decision:
-    """Karar modülü henüz mevcut değilken sözleşmeye uygun öncelik sırasıyla karar verir."""
-    gucluler = [i for i in isaretler if i.guc == "guclu"]
-    zayiflar = {i.ad: i for i in isaretler if i.guc == "zayif"}
-
-    if gucluler or len(zayiflar) >= 2:
-        durum = "yorgun"
-        neden = ";".join(i.neden for i in isaretler)
-    elif oy is not None:
-        durum = "belirsiz"
-        neden = oy.neden
-    elif len(zayiflar) == 1:
-        durum = "hafif_uykulu"
-        neden = next(iter(zayiflar.values())).neden
-    else:
-        durum = "uyanik"
-        neden = ""
-
-    yeni_baslangic = t_s if durum != onceki_durum else baslangic_s
-    return Decision(t_s=t_s, durum=durum, baslangic_s=yeni_baslangic, neden=neden)
 
 
 @dataclass(frozen=True)
@@ -97,6 +67,8 @@ class CanliSistem:
         agiz_ayari: AgizAyari | None = None,
         uyari_ayari: UyariAyari | None = None,
         belirsiz_ayari: BelirsizAyari | None = None,
+        goz_isaret_ayari: GozIsaretAyari | None = None,
+        karar_ayari: KararAyari | None = None,
     ) -> None:
         self.kalibrasyon_s = max(0.0, float(kalibrasyon_s))
         self.ses_etkin = ses_etkin
@@ -105,17 +77,18 @@ class CanliSistem:
         self._belirsiz_ayari = (
             belirsiz_ayari if belirsiz_ayari is not None else belirsiz_ayari_oku()
         )
+        self._goz_isaret_ayari = (
+            goz_isaret_ayari if goz_isaret_ayari is not None else goz_isaret_ayari_oku()
+        )
+        self._karar_verici = KararVerici(
+            karar_ayari if karar_ayari is not None else karar_ayari_oku()
+        )
 
         self._gorunurluk = GorunurlukOlcer()
         self._agiz = AgizOlcer(self._agiz_ayari)
-        self._bas = (
-            BasOlcer(kalibrasyon_s=self.kalibrasyon_s, yumusatma_alfa=0.35)
-            if BasOlcer is not None
-            else None
-        )
+        self._bas = BasOlcer(kalibrasyon_s=self.kalibrasyon_s, yumusatma_alfa=0.35)
         self._panel = PanelCiktisi(self._uyari_ayari, akis=akis)
 
-        # Göz ölçümü yalnızca ekranda gösterilir; karar kuralına bağlı değildir.
         try:
             self._goz: GozOlcer | None = GozOlcer(
                 replace(goz_ayari_oku(), kalibrasyon_canli_s=self.kalibrasyon_s)
@@ -124,15 +97,16 @@ class CanliSistem:
             self._goz = None
         self._son_uyari_t: float | None = None
 
-        # Nabız sesi: `yorgun` ya da baş eğimi kuralıyla tetiklenir (app/ses.py).
+        # Nabız sesi: göz >= 1,5 sn kapalı, baş düşmesi ya da baş eğimiyle 5 sn çalar;
+        # esneme yalnızca `hafif_uykulu` ekran bildirimi üretir, ses çalmaz.
         self._ses_ayari = ses_ayari_oku()
         self._bas_egimi = BasEgimiKurali(self._ses_ayari)
         self._nabiz = NabizSesi(self._ses_ayari) if ses_etkin else None
         self._son_ses_t: float | None = None
+        self._onceki_goz_alarm = False
+        self._goz_alarm_esik_s = 1.5
 
         self._baslangic_t: float | None = None
-        self._onceki_durum = "uyanik"
-        self._durum_baslangic_s = 0.0
 
     def obs_isle(self, obs: FaceObs) -> KareSonucu:
         """Tek bir `FaceObs` gözlemini tüm boru hattından geçirir."""
@@ -167,33 +141,26 @@ class CanliSistem:
             parlaklik=parlaklik,
         )
 
+        goz_olcum = self._goz_olc(obs)
         oy = belirsiz_oyu(gor, yaw_deg, self._belirsiz_ayari)
         isaretler: list[Isaret] = []
         if kalibre_mi and oy is None:
+            isaretler.extend(goz_isaretleri(goz_olcum, self._goz_isaret_ayari))
             esneme = esneme_isareti(ozellikler, self._agiz_ayari)
             if esneme is not None:
                 isaretler.append(esneme)
-            if bas_dusmesi_isareti is not None:
-                bas_is = bas_dusmesi_isareti(
-                    t_s=t_s,
-                    yuz_var=obs.yuz_var,
-                    pitch_deg=pitch_deg,
-                    pitch_hizi_deg_s=pitch_hizi,
-                    goz_kapali_skor=goz_skor,
-                    parlaklik=parlaklik,
-                )
-                if bas_is is not None:
-                    isaretler.append(bas_is)
+            bas_is = bas_dusmesi_isareti(
+                t_s=t_s,
+                yuz_var=obs.yuz_var,
+                pitch_deg=pitch_deg,
+                pitch_hizi_deg_s=pitch_hizi,
+                goz_kapali_skor=goz_skor,
+                parlaklik=parlaklik,
+            )
+            if bas_is is not None:
+                isaretler.append(bas_is)
 
-        karar = _yedek_karar(
-            t_s=t_s,
-            isaretler=isaretler,
-            oy=oy,
-            onceki_durum=self._onceki_durum,
-            baslangic_s=self._durum_baslangic_s,
-        )
-        self._onceki_durum = karar.durum
-        self._durum_baslangic_s = karar.baslangic_s
+        karar = self._karar_verici.guncelle(t_s, isaretler=isaretler, vote=oy)
 
         kayit = self._panel.isle(karar)
         if kayit is not None and kayit["uyari"]:
@@ -206,7 +173,18 @@ class CanliSistem:
             pitch_deg if bas_kalibre else None,
             roll_deg if bas_kalibre else None,
         )
-        if karar.durum == "yorgun" or egim:
+        goz_kapali_sure = (
+            goz_olcum.kapali_sure_s
+            if goz_olcum is not None and goz_olcum.kapali_sure_s is not None
+            else 0.0
+        )
+        goz_alarm = kalibre_mi and oy is None and goz_kapali_sure >= self._goz_alarm_esik_s
+        goz_yeni_tetik = goz_alarm and not self._onceki_goz_alarm
+        self._onceki_goz_alarm = goz_alarm
+
+        bas_dusmesi_var = any(i.ad == "bas_dusmesi" for i in isaretler)
+        # Esneme (sik_esneme) sesli alarm tetiklemez; yalnızca hafif_uykulu bildirimi verir.
+        if goz_yeni_tetik or bas_dusmesi_var or egim:
             self._son_ses_t = t_s
             if self._nabiz is not None:
                 self._nabiz.tetikle()
@@ -214,7 +192,6 @@ class CanliSistem:
             self._son_ses_t is not None and (t_s - self._son_ses_t) < self._ses_ayari.tutma_s
         )
 
-        goz_olcum = self._goz_olc(obs)
         cizim = CizimBilgisi(
             t_s=t_s,
             durum=karar.durum,
@@ -276,8 +253,12 @@ def calistir(
     kalibrasyon_s: float = 30.0,
     ekransiz: bool = False,
     maks_kare: int | None = None,
+    hedef_fps: float | None = None,
 ) -> int:
     """Kaynaktan kareleri okuyup canlı yorgunluk takip döngüsünü çalıştırır."""
+    if hedef_fps is not None and hedef_fps <= 0:
+        raise ValueError(f"hedef_fps pozitif olmalı: {hedef_fps}")
+    min_aralik = (1.0 / hedef_fps) if hedef_fps is not None else 0.0
     cikti_jsonl = Path(cikti_jsonl)
     cikti_jsonl.parent.mkdir(parents=True, exist_ok=True)
     islenen = 0
@@ -292,8 +273,16 @@ def calistir(
             ses_etkin=not ekransiz,
         )
         onceki_ms = -1
+        son_islenen_t: float | None = None
         try:
             for kare in kaynak:
+                if (
+                    min_aralik > 0.0
+                    and son_islenen_t is not None
+                    and (kare.t_s - son_islenen_t) < min_aralik - 1e-9
+                ):
+                    continue
+                son_islenen_t = kare.t_s
                 ms = max(round(kare.t_s * 1000), onceki_ms + 1)
                 onceki_ms = ms
                 assert kare.goruntu is not None
@@ -319,6 +308,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--kalibrasyon-s", type=float, default=30.0)
     parser.add_argument("--ekransiz", action="store_true", help="Pencere açmadan çalıştır")
     parser.add_argument("--maks-kare", type=int, default=None, help="En fazla işlenecek kare")
+    parser.add_argument(
+        "--hedef-fps",
+        type=float,
+        default=None,
+        help="İsteğe bağlı azami işlem hızı (örn. 12 veya 15 kare/sn); boşsa tam hız",
+    )
     args = parser.parse_args(argv)
     calistir(
         source=args.source,
@@ -326,6 +321,7 @@ def main(argv: list[str] | None = None) -> int:
         kalibrasyon_s=args.kalibrasyon_s,
         ekransiz=args.ekransiz,
         maks_kare=args.maks_kare,
+        hedef_fps=args.hedef_fps,
     )
     return 0
 

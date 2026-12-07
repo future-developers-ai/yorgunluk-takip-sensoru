@@ -10,7 +10,7 @@ Bu modül yalnızca görüntünün üstüne çizer; karar vermez ve ölçüm yap
   durum ve neden, göz, ağız, baş. Yüz yoksa ilgili satır "olculemedi" yazar.
 * Yeni uyarı çıktıysa sağ üstte 3 saniye "UYARI".
 * Nabız sesi çalarken görüntünün çevresinde kırmızı çerçeve ve bandın sağında
-  "SES" yazısı (ses: durum `yorgun` ya da baş eğimi kuralı, bkz. app/ses.py).
+  "YORGUN" yazısı (ses: göz >= 1,5 sn kapalı ya da baş düşmesi/eğimi, bkz. app/ses.py).
 
 Metinler ASCII'dir: OpenCV'nin Hershey yazı tipi Türkçe harf çizemez.
 """
@@ -157,8 +157,8 @@ def _bilgi_bandi(img: np.ndarray, b: CizimBilgisi) -> None:
     if b.ses_aktif:
         yazi = cv2.FONT_HERSHEY_SIMPLEX
         konum = (gen - 190, 110)
-        cv2.putText(img, "SES", konum, yazi, 0.9, (0, 0, 0), 5)
-        cv2.putText(img, "SES", konum, yazi, 0.9, SES_RENGI, 2)
+        cv2.putText(img, "YORGUN", konum, yazi, 0.9, (0, 0, 0), 5)
+        cv2.putText(img, "YORGUN", konum, yazi, 0.9, SES_RENGI, 2)
 
 
 def _ses_cercevesi(img: np.ndarray, b: CizimBilgisi) -> None:
